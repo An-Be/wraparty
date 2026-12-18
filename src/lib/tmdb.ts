@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { utcDateKey } from "./dates";
 
 // Pure TMDB helpers: response schemas, image URLs and the credit rules.
 // Shared by the server client (src/lib/server/tmdb.ts) and the seed script,
@@ -141,8 +142,17 @@ export function isConcertOrDocumentary(genres: readonly number[]): boolean {
   );
 }
 
-export function movieIsCountable(movie: MovieWithCredits): boolean {
-  return !isConcertOrDocumentary(movie.genres.map((g) => g.id));
+/**
+ * Only movies that are out count: an announced cast can still change, so an
+ * upcoming movie (or one with no release date) never links anyone. "Out"
+ * means released somewhere, so the check runs a day ahead of UTC.
+ */
+export function isReleased(releaseDate: string | null, now: number = Date.now()): boolean {
+  return !!releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) && releaseDate <= utcDateKey(now + 14 * 60 * 60 * 1000);
+}
+
+export function movieIsCountable(movie: MovieWithCredits, now: number = Date.now()): boolean {
+  return isReleased(movie.release_date, now) && !isConcertOrDocumentary(movie.genres.map((g) => g.id));
 }
 
 /** Acting (in a real role) or directing. */
@@ -181,7 +191,7 @@ export type RankedMovie = { id: number; title: string; release_date: string | nu
 export function topMovies(person: PersonWithCredits, n = PAR_MOVIES_PER_PERSON): RankedMovie[] {
   const byId = new Map<number, RankedMovie>();
   const add = (c: RankedMovie & { video?: boolean | null; genre_ids: readonly number[] }) => {
-    if (c.video || isConcertOrDocumentary(c.genre_ids)) return;
+    if (c.video || isConcertOrDocumentary(c.genre_ids) || !isReleased(c.release_date)) return;
     const seen = byId.get(c.id);
     if (seen && seen.popularity >= c.popularity) return;
     byId.set(c.id, { id: c.id, title: c.title, release_date: c.release_date, poster_path: c.poster_path, popularity: c.popularity });

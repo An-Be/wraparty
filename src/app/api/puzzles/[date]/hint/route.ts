@@ -5,6 +5,7 @@ import { json, notFound, parseJsonBody, rejectCrossSite, tooManyRequests } from 
 import { rejectIfClosed } from "@/lib/server/launch";
 import { liveModeFrom } from "@/lib/server/modes";
 import { sourceUnavailable } from "@/lib/server/modes/source";
+import { getPuzzleForDate } from "@/lib/server/puzzles";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 
 type Ctx = { params: Promise<{ date: string }> };
@@ -31,8 +32,12 @@ export async function POST(req: Request, { params }: Ctx) {
   const body = await parseJsonBody(req, hintSchema);
   if (!body.ok) return body.response;
 
+  // The goal comes from the puzzle, never the request.
+  const puzzle = await getPuzzleForDate(mode.id, date);
+  if (!puzzle) return notFound();
+
   try {
-    const node = await mode.adapter.hint(body.data.kind, body.data.fromId, new Set(body.data.exclude));
+    const node = await mode.adapter.hint(body.data.kind, body.data.fromId, new Set(body.data.exclude), puzzle.entityB.id);
     return json({ node } satisfies HintResult);
   } catch (error) {
     return sourceUnavailable(error);

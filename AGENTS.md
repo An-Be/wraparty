@@ -183,9 +183,13 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
   count (`isCountableRole` in `src/lib/tmdb.ts`), and neither do concert specials or
   documentaries (`isConcertOrDocumentary`: every genre is Documentary, Music or TV
   Movie, with Documentary or Music among them; musicals keep a story genre and count).
+  Neither do movies that aren't out yet (`isReleased`: needs a release date on or
+  before today somewhere), since an announced cast can change.
   They're also hidden from movie search. Player validation uses full
   credit lists; only par uses the bounded graph (top 20 movies per person,
   top 15 billed cast + directors per movie).
+- **A chain is at most `MAX_LINKS` (6) links**: par is 2 to 4, so that's room to go a
+  couple over. At the cap the picker asks the player to undo and reroute.
 - **Par is computed once at seed time** (`scripts/seed-puzzles.ts`, the Movies
   seeder; bidirectional BFS in `src/lib/par.ts`), never at runtime.
 - **Puzzle dates are append-only per mode** (`@@unique([modeId, date])`). The
@@ -203,10 +207,13 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
   random UUID from localStorage. Links and tier are recomputed server-side from
   the re-validated path. Streaks and stats live only in localStorage, per mode
   (`wraparty:<mode>:stats`; Movies falls back to the pre-modes `wraparty:stats`).
-- **Hints** suggest one well-known next pick for the step a player is on (Movies:
-  the person's most popular countable movie, or a movie's top-billed cast or
-  director), skipping the chain and earlier hints. By popularity only, never a
-  path search. A hinted pick is validated like any other. Hints don't change the
+- **Hints** suggest one next pick for the step a player is on that heads toward
+  today's goal (Movies: a movie with the goal in it, else one with someone billed
+  alongside the goal, else the best-known one; from a movie, the goal, else someone
+  who has worked with the goal, else top billing), skipping the chain and earlier
+  hints. It steers by the goal's neighborhood (the same bounded graph par uses),
+  never a full path search. The goal comes from the puzzle, not the request. A
+  hinted pick is validated like any other. Hints don't change the
   score; the count is saved with the game and shown on the result and share text.
 - TMDB data is never stored, only cached briefly in Next's data cache. Only
   curated pairs, modes and solve aggregates live in Postgres.

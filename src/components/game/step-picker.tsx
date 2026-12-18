@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
-import { linksOf, nextKind, repeatReason, type ChainNode, type HintResult, type ValidateStepResult } from "@/lib/chain";
+import { linksOf, MAX_LINKS, nextKind, repeatReason, type ChainNode, type HintResult, type ValidateStepResult } from "@/lib/chain";
 import { SEARCH_MAX, SEARCH_MIN, type SearchResult } from "@/lib/search-schema";
 import type { ModeCopy } from "@/modes/types";
 import { track } from "@/lib/track";
@@ -221,6 +221,22 @@ export function StepPicker({
       setOptions([]);
       setSearched(null);
     }
+  }
+
+  // Every link used and the goal not reached: undo to try another route.
+  if (kind === "via" && linksOf(chain) >= MAX_LINKS) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-ink">
+          That&apos;s {MAX_LINKS} {copy.labels.vias}, the most a chain can have. Undo a pick or two and try another route.
+        </p>
+        <div>
+          <Button variant="ghost" size="sm" onClick={onBack} className="px-0">
+            ← Undo last pick
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (

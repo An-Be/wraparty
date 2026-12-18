@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { SearchResult } from "@/lib/search-schema";
 import {
   isConcertOrDocumentary,
+  isReleased,
   movieWithCredits,
   personWithCredits,
   releaseYear,
@@ -82,7 +83,7 @@ export async function searchMovies(query: string): Promise<SearchResult[]> {
     SEARCH_TTL_SECONDS,
   );
   return (data?.results ?? [])
-    .filter((m) => !m.adult && !m.video && !isConcertOrDocumentary(m.genre_ids))
+    .filter((m) => !m.adult && !m.video && !isConcertOrDocumentary(m.genre_ids) && isReleased(m.release_date))
     .slice(0, MAX_RESULTS)
     .map((m) => {
       const year = releaseYear(m.release_date);

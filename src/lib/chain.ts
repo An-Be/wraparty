@@ -26,8 +26,11 @@ export type PuzzleProps = {
 /** Singular and plural nouns for a mode's two node kinds, for generic copy. */
 export type KindLabels = { entity: string; entities: string; via: string; vias: string };
 
-/** Longest chain we accept. Far past any sensible par; caps validation work. */
-export const MAX_LINKS = 12;
+/**
+ * Longest chain we accept, in links. Par is 2 to 4, so this leaves room to go a
+ * couple over without wandering; past it the player has to undo and reroute.
+ */
+export const MAX_LINKS = 6;
 
 /** Links are the vias (movies) in the chain. */
 export function linksOf(chain: readonly { kind: NodeKind }[]): number {
