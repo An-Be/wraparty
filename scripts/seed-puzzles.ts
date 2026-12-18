@@ -12,7 +12,8 @@
 // touched, and a pair that's already scheduled (either order) is skipped.
 //
 // Needs TMDB_API_TOKEN, plus DIRECT_URL (or DATABASE_URL) unless --dry-run.
-// TMDB responses are cached in scripts/.tmdb-cache, so re-runs are cheap.
+// TMDB responses are cached in scripts/.tmdb-cache, so re-runs are cheap. Cache
+// keys carry a version (v2 added genres); bump it when the cached fields change.
 //
 // Options: --file <path>  --min-par 2  --max-par 4  --budget 2500  --start yyyy-mm-dd
 //          --rate 40/10 (requests per seconds)  --limit <n pairs>
@@ -113,9 +114,9 @@ async function tmdb<S extends z.ZodType>(apiPath: string, params: Record<string,
 }
 
 const getPerson = (id: number) =>
-  tmdb(`/person/${id}`, { append_to_response: "movie_credits", language: "en-US" }, personWithCredits, `person-${id}`) as Promise<PersonWithCredits | null>;
+  tmdb(`/person/${id}`, { append_to_response: "movie_credits", language: "en-US" }, personWithCredits, `person-v2-${id}`) as Promise<PersonWithCredits | null>;
 const getMovie = (id: number) =>
-  tmdb(`/movie/${id}`, { append_to_response: "credits", language: "en-US" }, movieWithCredits, `movie-${id}`) as Promise<MovieWithCredits | null>;
+  tmdb(`/movie/${id}`, { append_to_response: "credits", language: "en-US" }, movieWithCredits, `movie-v2-${id}`) as Promise<MovieWithCredits | null>;
 
 const neighborCache = new Map<NodeKey, NodeKey[]>();
 const movieTitles = new Map<number, string>();

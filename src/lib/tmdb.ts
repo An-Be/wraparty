@@ -15,6 +15,8 @@ export const PAR_CAST_PER_MOVIE = 15;
 // TMDB returns null for missing images and omits fields freely; every schema
 // tolerates that. Zod objects strip unknown keys, so only these fields survive.
 const nullableString = z.string().nullish().transform((v) => v ?? null);
+// Genre ids as TMDB sends them on search results and person credits.
+const genreIds = z.array(z.number().int()).nullish().transform((v) => v ?? []);
 
 export const searchPersonResponse = z.object({
   results: z.array(
@@ -39,6 +41,7 @@ export const searchMovieResponse = z.object({
       popularity: z.number().nullish().transform((v) => v ?? 0),
       adult: z.boolean().nullish(),
       video: z.boolean().nullish(),
+      genre_ids: genreIds,
     }),
   ),
 });
@@ -64,6 +67,10 @@ export const movieWithCredits = z.object({
   title: z.string(),
   release_date: nullableString,
   poster_path: nullableString,
+  genres: z
+    .array(z.object({ id: z.number().int() }))
+    .nullish()
+    .transform((v) => v ?? []),
   credits: z.object({ cast: z.array(castCredit), crew: z.array(crewCredit) }),
 });
 export type MovieWithCredits = z.infer<typeof movieWithCredits>;
@@ -75,6 +82,7 @@ const personMovieCast = z.object({
   release_date: nullableString,
   popularity: z.number().nullish().transform((v) => v ?? 0),
   video: z.boolean().nullish(),
+  genre_ids: genreIds,
 });
 
 const personMovieCrew = z.object({
@@ -84,6 +92,7 @@ const personMovieCrew = z.object({
   release_date: nullableString,
   popularity: z.number().nullish().transform((v) => v ?? 0),
   video: z.boolean().nullish(),
+  genre_ids: genreIds,
 });
 
 /** GET /person/{id}?append_to_response=movie_credits */
@@ -108,6 +117,32 @@ export function isCountableRole(character: string | null): boolean {
   return !character || !NON_ROLE.test(character);
 }
 
+/**
+ * Concert specials and documentaries aren't movies for this game: people show
+ * up in them as performers or interviewees, not in a role, and TMDB often
+ * leaves their role blank, so the rule above can't catch them. A movie is left
+ * out when every genre it has is Documentary, Music or TV Movie and at least one
+ * is Documentary or Music. Musicals keep a story genre (La La Land is also a
+ * Comedy, Drama and Romance), so they still count. No genres means we can't
+ * tell, so it counts.
+ */
+const DOCUMENTARY = 99;
+const MUSIC = 10402;
+const TV_MOVIE = 10770;
+const NON_STORY_GENRES = new Set([DOCUMENTARY, MUSIC, TV_MOVIE]);
+
+export function isConcertOrDocumentary(genres: readonly number[]): boolean {
+  return (
+    genres.length > 0 &&
+    genres.every((g) => NON_STORY_GENRES.has(g)) &&
+    genres.some((g) => g === DOCUMENTARY || g === MUSIC)
+  );
+}
+
+export function movieIsCountable(movie: MovieWithCredits): boolean {
+  return !isConcertOrDocumentary(movie.genres.map((g) => g.id));
+}
+
 /** Acting (in a real role) or directing. */
 export function isCountableCrewJob(job: string | null): boolean {
   return job === "Director";
@@ -116,6 +151,7 @@ export function isCountableCrewJob(job: string | null): boolean {
 /** Everyone credited in the movie under the rules above, full lists. */
 export function creditedPeople(movie: MovieWithCredits): Map<number, string> {
   const people = new Map<number, string>();
+  if (!movieIsCountable(movie)) return people;
   for (const c of movie.credits.cast) if (isCountableRole(c.character)) people.set(c.id, c.name);
   for (const c of movie.credits.crew) if (isCountableCrewJob(c.job)) people.set(c.id, c.name);
   return people;
@@ -127,6 +163,7 @@ export function isCreditedIn(movie: MovieWithCredits, personId: number): boolean
 
 /** Par graph edges from a movie: the top-billed countable cast plus its directors. */
 export function topCastIds(movie: MovieWithCredits, n = PAR_CAST_PER_MOVIE): number[] {
+  if (!movieIsCountable(movie)) return [];
   const cast = movie.credits.cast
     .filter((c) => isCountableRole(c.character))
     .sort((a, b) => a.order - b.order)
@@ -139,12 +176,12 @@ export function topCastIds(movie: MovieWithCredits, n = PAR_CAST_PER_MOVIE): num
 /** Par graph edges from a person: their most popular acted or directed movies. */
 export function topMovieIds(person: PersonWithCredits, n = PAR_MOVIES_PER_PERSON): number[] {
   const byId = new Map<number, number>();
-  const add = (id: number, popularity: number, video: boolean | null | undefined) => {
-    if (video) return;
+  const add = (id: number, popularity: number, video: boolean | null | undefined, genres: readonly number[]) => {
+    if (video || isConcertOrDocumentary(genres)) return;
     byId.set(id, Math.max(byId.get(id) ?? 0, popularity));
   };
-  for (const c of person.movie_credits.cast) if (isCountableRole(c.character)) add(c.id, c.popularity, c.video);
-  for (const c of person.movie_credits.crew) if (isCountableCrewJob(c.job)) add(c.id, c.popularity, c.video);
+  for (const c of person.movie_credits.cast) if (isCountableRole(c.character)) add(c.id, c.popularity, c.video, c.genre_ids);
+  for (const c of person.movie_credits.crew) if (isCountableCrewJob(c.job)) add(c.id, c.popularity, c.video, c.genre_ids);
   return [...byId.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)

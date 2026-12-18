@@ -1,6 +1,6 @@
 import "server-only";
 import type { ChainNode, PathStep, ValidateStepBody, ValidateStepResult } from "@/lib/chain";
-import { creditedPeople, releaseYear, tmdbImage, type MovieWithCredits } from "@/lib/tmdb";
+import { creditedPeople, movieIsCountable, releaseYear, tmdbImage, type MovieWithCredits } from "@/lib/tmdb";
 import { getMovie, searchMovies, searchPeople } from "../tmdb";
 import type { ModeAdapter } from "./types";
 
@@ -38,6 +38,14 @@ function personNode(movie: MovieWithCredits, personId: number): ChainNode | null
 }
 
 function notCredited(movie: MovieWithCredits, personId: number): ValidateStepResult {
+  // Concert specials and documentaries don't count for anyone.
+  if (!movieIsCountable(movie)) {
+    return {
+      valid: false,
+      code: "not-counted",
+      reason: `${movieLabel(movie)} is a concert or documentary. Links need a movie with acting roles.`,
+    };
+  }
   // Listed in the cast, but only as themselves or via archive footage.
   if (movie.credits.cast.some((c) => c.id === personId)) {
     return {
