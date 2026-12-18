@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { utcDateKey } from "./dates";
 
 // Pure TMDB helpers: response schemas, image URLs and the credit rules.
 // Shared by the server client (src/lib/server/tmdb.ts) and the seed script,
@@ -80,6 +81,7 @@ const personMovieCast = z.object({
   title: z.string(),
   character: nullableString,
   release_date: nullableString,
+  poster_path: nullableString,
   popularity: z.number().nullish().transform((v) => v ?? 0),
   video: z.boolean().nullish(),
   genre_ids: genreIds,
@@ -90,6 +92,7 @@ const personMovieCrew = z.object({
   title: z.string(),
   job: nullableString,
   release_date: nullableString,
+  poster_path: nullableString,
   popularity: z.number().nullish().transform((v) => v ?? 0),
   video: z.boolean().nullish(),
   genre_ids: genreIds,
@@ -139,8 +142,17 @@ export function isConcertOrDocumentary(genres: readonly number[]): boolean {
   );
 }
 
-export function movieIsCountable(movie: MovieWithCredits): boolean {
-  return !isConcertOrDocumentary(movie.genres.map((g) => g.id));
+/**
+ * Only movies that are out count: an announced cast can still change, so an
+ * upcoming movie (or one with no release date) never links anyone. "Out"
+ * means released somewhere, so the check runs a day ahead of UTC.
+ */
+export function isReleased(releaseDate: string | null, now: number = Date.now()): boolean {
+  return !!releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) && releaseDate <= utcDateKey(now + 14 * 60 * 60 * 1000);
+}
+
+export function movieIsCountable(movie: MovieWithCredits, now: number = Date.now()): boolean {
+  return isReleased(movie.release_date, now) && !isConcertOrDocumentary(movie.genres.map((g) => g.id));
 }
 
 /** Acting (in a real role) or directing. */
@@ -173,19 +185,25 @@ export function topCastIds(movie: MovieWithCredits, n = PAR_CAST_PER_MOVIE): num
   return [...new Set([...cast, ...directors])];
 }
 
+export type RankedMovie = { id: number; title: string; release_date: string | null; poster_path: string | null; popularity: number };
+
+/** A person's countable movies (acted in a real role or directed), most popular first, deduped. */
+export function topMovies(person: PersonWithCredits, n = PAR_MOVIES_PER_PERSON): RankedMovie[] {
+  const byId = new Map<number, RankedMovie>();
+  const add = (c: RankedMovie & { video?: boolean | null; genre_ids: readonly number[] }) => {
+    if (c.video || isConcertOrDocumentary(c.genre_ids) || !isReleased(c.release_date)) return;
+    const seen = byId.get(c.id);
+    if (seen && seen.popularity >= c.popularity) return;
+    byId.set(c.id, { id: c.id, title: c.title, release_date: c.release_date, poster_path: c.poster_path, popularity: c.popularity });
+  };
+  for (const c of person.movie_credits.cast) if (isCountableRole(c.character)) add(c);
+  for (const c of person.movie_credits.crew) if (isCountableCrewJob(c.job)) add(c);
+  return [...byId.values()].sort((a, b) => b.popularity - a.popularity).slice(0, n);
+}
+
 /** Par graph edges from a person: their most popular acted or directed movies. */
 export function topMovieIds(person: PersonWithCredits, n = PAR_MOVIES_PER_PERSON): number[] {
-  const byId = new Map<number, number>();
-  const add = (id: number, popularity: number, video: boolean | null | undefined, genres: readonly number[]) => {
-    if (video || isConcertOrDocumentary(genres)) return;
-    byId.set(id, Math.max(byId.get(id) ?? 0, popularity));
-  };
-  for (const c of person.movie_credits.cast) if (isCountableRole(c.character)) add(c.id, c.popularity, c.video, c.genre_ids);
-  for (const c of person.movie_credits.crew) if (isCountableCrewJob(c.job)) add(c.id, c.popularity, c.video, c.genre_ids);
-  return [...byId.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, n)
-    .map(([id]) => id);
+  return topMovies(person, n).map((m) => m.id);
 }
 
 // ---- Display helpers ---------------------------------------------------------

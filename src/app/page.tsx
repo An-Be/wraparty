@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Shell } from "@/components/ui/shell";
 import { site } from "@/config/site";
-import { utcDateKey } from "@/lib/dates";
 import { gameIsOpen } from "@/lib/server/launch";
 import { getLiveModes } from "@/lib/server/puzzles";
+import { requestToday } from "@/lib/server/today";
 
 // The arcade: today's live games, then a promise of more. Each plays at /[mode].
 export default async function Hub() {
@@ -15,7 +15,7 @@ export default async function Hub() {
   if (!gameIsOpen()) return <SettingUp />;
 
   const modes = await getLiveModes();
-  const today = utcDateKey();
+  const today = await requestToday();
 
   return (
     <>

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
-import { linksOf, nextKind, repeatReason, type ChainNode, type ValidateStepResult } from "@/lib/chain";
+import { linksOf, MAX_LINKS, nextKind, repeatReason, type ChainNode, type HintResult, type ValidateStepResult } from "@/lib/chain";
 import { SEARCH_MAX, SEARCH_MIN, type SearchResult } from "@/lib/search-schema";
 import type { ModeCopy } from "@/modes/types";
 import { track } from "@/lib/track";
@@ -24,7 +24,8 @@ function viaLabel(via: { name: string; meta: string | null }): string {
 /**
  * Autocomplete for the next link. Searches the mode's source through our API,
  * then asks the server to check the pick against real facts before it joins
- * the chain. All wording comes from the mode's copy.
+ * the chain. All wording comes from the mode's copy. "Hint" suggests a
+ * well-known option for this step; tapping it is the same as picking it.
  */
 export function StepPicker({
   copy,
@@ -32,6 +33,7 @@ export function StepPicker({
   chain,
   targetId,
   onPicked,
+  onHint,
   onBack,
 }: {
   copy: ModeCopy;
@@ -41,6 +43,8 @@ export function StepPicker({
   targetId: string;
   /** One node, or a via plus the target when that via finishes the chain. */
   onPicked: (nodes: ChainNode[]) => void;
+  /** A hint was shown: counts toward today's total. */
+  onHint: () => void;
   onBack: () => void;
 }) {
   const current = chain.at(-1)!;
@@ -53,6 +57,10 @@ export function StepPicker({
   const [active, setActive] = useState(-1);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hint, setHint] = useState<Option | null>(null);
+  const [hinted, setHinted] = useState<string[]>([]);
+  const [hinting, setHinting] = useState(false);
+  const [noMoreHints, setNoMoreHints] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -172,6 +180,32 @@ export function StepPicker({
     return res.ok && res.data.valid ? res.data.node : null;
   }
 
+  async function askHint() {
+    if (hinting || checking) return;
+    setHinting(true);
+    setError(null);
+    const exclude = [...chain.filter((n) => n.kind === kind).map((n) => n.id), ...hinted];
+    const res = await api<HintResult>(withMode(`/api/puzzles/${date}/hint`), {
+      method: "POST",
+      body: { kind, fromId: current.id, exclude },
+    });
+    setHinting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    const node = res.data.node;
+    if (!node) {
+      setHint(null);
+      setNoMoreHints(true);
+      return;
+    }
+    setHint({ ...node, kind: node.kind });
+    setHinted((ids) => [...ids, node.id]);
+    track("hint_shown", { mode: copy.slug, kind });
+    onHint();
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (!open || !options.length) return;
     if (e.key === "ArrowDown") {
@@ -187,6 +221,22 @@ export function StepPicker({
       setOptions([]);
       setSearched(null);
     }
+  }
+
+  // Every link used and the goal not reached: undo to try another route.
+  if (kind === "via" && linksOf(chain) >= MAX_LINKS) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-ink">
+          That&apos;s {MAX_LINKS} {copy.labels.vias}, the most a chain can have. Undo a pick or two and try another route.
+        </p>
+        <div>
+          <Button variant="ghost" size="sm" onClick={onBack} className="px-0">
+            ← Undo last pick
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -244,13 +294,36 @@ export function StepPicker({
           ) : null}
         </div>
       </Field>
-      {chain.length > 1 ? (
-        <div>
+      {hint ? (
+        <button
+          type="button"
+          onClick={() => void pick(hint)}
+          disabled={checking}
+          className="flex items-center gap-3 border border-ink px-3 py-2 text-left hover:bg-wash disabled:opacity-60"
+        >
+          <Photo src={hint.img} alt={hint.name} className="h-12 w-8 shrink-0 text-[10px]" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="label text-mute">Hint</span>
+            <span className="truncate text-sm text-ink">{hint.meta ? `${hint.name} (${hint.meta})` : hint.name}</span>
+          </span>
+          <span className="label text-ink">Use</span>
+        </button>
+      ) : null}
+      {noMoreHints ? <p className="text-sm text-mute">No more hints for this one. Try a search.</p> : null}
+      <div className="flex items-center justify-between gap-4">
+        {chain.length > 1 ? (
           <Button variant="ghost" size="sm" onClick={onBack} disabled={checking} className="px-0">
             ← Undo last pick
           </Button>
-        </div>
-      ) : null}
+        ) : (
+          <span />
+        )}
+        {noMoreHints ? null : (
+          <Button variant="ghost" size="sm" onClick={() => void askHint()} disabled={checking || hinting} className="px-0">
+            {hinting ? "Thinking…" : hint ? `Another ${copy.labels[kind]}` : `Hint: show a ${copy.labels[kind]}`}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

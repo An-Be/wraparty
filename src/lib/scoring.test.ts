@@ -21,6 +21,23 @@ describe("emojiGrid", () => {
   });
 });
 
+describe("hints in the share text", () => {
+  const chain: ChainNode[] = [
+    { kind: "entity", id: "1", name: "Meryl Streep", meta: null, img: null },
+    { kind: "via", id: "10", name: "Movie X", meta: "2000", img: null },
+    { kind: "entity", id: "2", name: "Keanu Reeves", meta: null, img: null },
+  ];
+  const base = { modeName: "Movies", date: "2026-10-09", entityAName: "Meryl Streep", entityBName: "Keanu Reeves", par: 2, chain };
+  it("leaves the headline alone without hints", () => {
+    expect(shareText(base).split("\n")[0]).toContain("in 1 (par 2) ");
+    expect(shareText({ ...base, hints: 0 }).split("\n")[0]).toContain("in 1 (par 2) ");
+  });
+  it("says how many hints were used", () => {
+    expect(shareText({ ...base, hints: 1 }).split("\n")[0]).toContain("in 1 (par 2, 1 hint) ");
+    expect(shareText({ ...base, hints: 3 }).split("\n")[0]).toContain("in 1 (par 2, 3 hints) ");
+  });
+});
+
 describe("shareText", () => {
   it("builds the headline, the path and the link", () => {
     const chain: ChainNode[] = [

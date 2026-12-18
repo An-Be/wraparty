@@ -6,7 +6,9 @@ import {
   formatCountdown,
   isDateKey,
   isPlayableDate,
-  msUntilNextUtcMidnight,
+  localDateKey,
+  isTimeZone,
+  todayIn,
   shareDateLabel,
   utcDateKey,
   wrappedIndex,
@@ -48,7 +50,6 @@ describe("labels", () => {
   it("formats the countdown", () => {
     expect(formatCountdown(5 * 3600_000 + 12 * 60_000 + 33_000)).toBe("05:12:33");
     expect(formatCountdown(-5)).toBe("00:00:00");
-    expect(msUntilNextUtcMidnight(Date.parse("2026-10-09T23:00:00Z"))).toBe(3600_000);
   });
 });
 
@@ -62,13 +63,46 @@ describe("wrappedIndex", () => {
   });
 });
 
+describe("local dates", () => {
+  // 7pm in Chicago on Dec 18 is already Dec 19 in UTC.
+  const evening = Date.parse("2026-12-19T01:00:00Z");
+  it("reads the date in a time zone", () => {
+    expect(localDateKey("America/Chicago", evening)).toBe("2026-12-18");
+    expect(localDateKey("Asia/Tokyo", evening)).toBe("2026-12-19");
+    expect(localDateKey("Pacific/Kiritimati", Date.parse("2026-12-18T10:30:00Z"))).toBe("2026-12-19");
+  });
+  it("falls back to UTC without a real time zone", () => {
+    expect(todayIn("America/Chicago", evening)).toBe("2026-12-18");
+    expect(todayIn(undefined, evening)).toBe("2026-12-19");
+    expect(todayIn("Not/AZone", evening)).toBe("2026-12-19");
+    expect(todayIn("../etc", evening)).toBe("2026-12-19");
+  });
+  it("accepts only IANA names", () => {
+    expect(isTimeZone("America/Chicago")).toBe(true);
+    expect(isTimeZone("UTC")).toBe(true);
+    expect(isTimeZone("Mars/Olympus")).toBe(false);
+    expect(isTimeZone("a".repeat(80))).toBe(false);
+    expect(isTimeZone(42)).toBe(false);
+  });
+});
+
 describe("isPlayableDate", () => {
-  const now = Date.parse("2026-10-10T00:30:00Z");
-  it("allows today and yesterday only", () => {
+  it("allows any date that is today somewhere, plus the day before", () => {
+    // 00:30 UTC Oct 10: Oct 9 in Hawaii and Samoa (UTC-10/-11), Oct 10 in Asia.
+    const now = Date.parse("2026-10-10T00:30:00Z");
+    expect(isPlayableDate("2026-10-11", now)).toBe(false);
     expect(isPlayableDate("2026-10-10", now)).toBe(true);
     expect(isPlayableDate("2026-10-09", now)).toBe(true);
-    expect(isPlayableDate("2026-10-08", now)).toBe(false);
-    expect(isPlayableDate("2026-10-11", now)).toBe(false);
+    expect(isPlayableDate("2026-10-08", now)).toBe(true);
+    expect(isPlayableDate("2026-10-07", now)).toBe(false);
     expect(isPlayableDate("nope", now)).toBe(false);
+  });
+  it("never reaches a date that hasn't started anywhere", () => {
+    // 12:00 UTC Oct 10: Oct 11 has begun at UTC+14 (Kiritimati), Oct 12 nowhere.
+    const now = Date.parse("2026-10-10T12:00:00Z");
+    expect(isPlayableDate("2026-10-11", now)).toBe(true);
+    expect(isPlayableDate("2026-10-12", now)).toBe(false);
+    expect(isPlayableDate("2026-10-09", now)).toBe(true);
+    expect(isPlayableDate("2026-10-08", now)).toBe(false);
   });
 });

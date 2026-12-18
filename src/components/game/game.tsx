@@ -21,7 +21,7 @@ const serverSnapshot = () => null;
 
 /**
  * Today's game in one mode. The chain lives in localStorage (keyed by mode and
- * UTC date) so a reload resumes it; reaching the target records local stats and
+ * the player's date) so a reload resumes it; reaching the target records local stats and
  * an anonymous solve report. Wording comes from the mode's copy.
  */
 export function Game({ puzzle, initialAggregates }: { puzzle: PuzzleProps; initialAggregates: DailyAggregates | null }) {
@@ -51,7 +51,7 @@ export function Game({ puzzle, initialAggregates }: { puzzle: PuzzleProps; initi
       return;
     }
     setAggregates(res.data.aggregates);
-    save({ chain, counted: true, reported: true });
+    save({ chain, counted: true, reported: true, hints: game.hints });
   }
 
   function onPicked(nodes: ChainNode[]) {
@@ -66,9 +66,19 @@ export function Game({ puzzle, initialAggregates }: { puzzle: PuzzleProps; initi
     const total = linksOf(chain);
     const stats = recordSolve(parseStats(readStats(puzzle.mode)), puzzle.date, total);
     writeStorage(storageKeys.stats(puzzle.mode), JSON.stringify(stats));
-    save({ chain, counted: true, reported: false });
-    track("puzzle_solved", { mode: puzzle.mode, links: total, par: puzzle.par, tier: tierFor(total, puzzle.par) });
+    save({ chain, counted: true, reported: false, hints: game.hints });
+    track("puzzle_solved", {
+      mode: puzzle.mode,
+      links: total,
+      par: puzzle.par,
+      tier: tierFor(total, puzzle.par),
+      hints: game.hints,
+    });
     void report(chain);
+  }
+
+  function onHint() {
+    save({ ...game, hints: game.hints + 1 });
   }
 
   function onBack() {
@@ -92,12 +102,13 @@ export function Game({ puzzle, initialAggregates }: { puzzle: PuzzleProps; initi
               chain={game.chain}
               targetId={target.id}
               onPicked={onPicked}
+              onHint={onHint}
               onBack={onBack}
             />
           </div>
         )}
       </section>
-      {solved ? <ResultPanel puzzle={puzzle} modeName={copy.name} chain={game.chain} aggregates={aggregates} /> : null}
+      {solved ? <ResultPanel puzzle={puzzle} modeName={copy.name} chain={game.chain} hints={game.hints} aggregates={aggregates} /> : null}
       <section>
         <SectionLabel n={solved ? "03" : "02"}>Your stats</SectionLabel>
         <StatsRow mode={puzzle.mode} today={puzzle.date} />

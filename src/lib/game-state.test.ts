@@ -16,8 +16,15 @@ describe("parseGame", () => {
       chain: [start, { kind: "via", id: "10", name: "X", meta: "2000", img: null }],
       counted: false,
       reported: false,
+      hints: 2,
     };
     expect(parseGame(JSON.stringify(saved), start)).toEqual(saved);
+  });
+
+  it("reads a save from before hints as no hints", () => {
+    const saved = { chain: [start], counted: false, reported: false };
+    expect(parseGame(JSON.stringify(saved), start)).toEqual({ ...saved, hints: 0 });
+    expect(parseGame(JSON.stringify({ ...saved, hints: -3 }), start).hints).toBe(0);
   });
 
   it("ignores a chain that starts with someone else (puzzle changed)", () => {

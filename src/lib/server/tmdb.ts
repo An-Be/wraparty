@@ -3,13 +3,16 @@ import type { z } from "zod";
 import type { SearchResult } from "@/lib/search-schema";
 import {
   isConcertOrDocumentary,
+  isReleased,
   movieWithCredits,
+  personWithCredits,
   releaseYear,
   searchMovieResponse,
   searchPersonResponse,
   TMDB_API_BASE,
   tmdbImage,
   type MovieWithCredits,
+  type PersonWithCredits,
 } from "@/lib/tmdb";
 import { SourceError } from "./modes/source";
 
@@ -80,7 +83,7 @@ export async function searchMovies(query: string): Promise<SearchResult[]> {
     SEARCH_TTL_SECONDS,
   );
   return (data?.results ?? [])
-    .filter((m) => !m.adult && !m.video && !isConcertOrDocumentary(m.genre_ids))
+    .filter((m) => !m.adult && !m.video && !isConcertOrDocumentary(m.genre_ids) && isReleased(m.release_date))
     .slice(0, MAX_RESULTS)
     .map((m) => {
       const year = releaseYear(m.release_date);
@@ -91,4 +94,9 @@ export async function searchMovies(query: string): Promise<SearchResult[]> {
 /** A movie with its full cast and crew, or null if TMDB doesn't know the id. */
 export async function getMovie(id: number): Promise<MovieWithCredits | null> {
   return tmdbGet(`/movie/${id}`, { append_to_response: "credits", language: "en-US" }, movieWithCredits, CREDITS_TTL_SECONDS);
+}
+
+/** A person with their movie credits (for hints), or null if TMDB doesn't know the id. */
+export async function getPerson(id: number): Promise<PersonWithCredits | null> {
+  return tmdbGet(`/person/${id}`, { append_to_response: "movie_credits", language: "en-US" }, personWithCredits, CREDITS_TTL_SECONDS);
 }

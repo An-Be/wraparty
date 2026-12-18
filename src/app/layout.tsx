@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
 import { connection } from "next/server";
+import { TimeZoneSync } from "@/components/site/time-zone-sync";
 import { Toaster } from "@/components/ui/toaster";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" className={`${spaceGrotesk.variable} ${GeistMono.variable}`}>
       <body className="flex min-h-dvh flex-col">
         {children}
+        <TimeZoneSync />
         <Toaster />
       </body>
     </html>
