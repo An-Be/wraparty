@@ -10,6 +10,7 @@ import {
   tmdbImage,
   topCastIds,
   topMovieIds,
+  topMovies,
 } from "./tmdb";
 
 const movie = movieWithCredits.parse({
@@ -100,6 +101,25 @@ describe("credit rules", () => {
     });
     expect(topMovieIds(person)).toEqual([11, 14, 10]);
     expect(topMovieIds(person, 1)).toEqual([11]);
+  });
+
+  it("lists a person's movies for hints with titles and posters", () => {
+    const person = personWithCredits.parse({
+      id: 1,
+      name: "Someone",
+      movie_credits: {
+        cast: [
+          { id: 20, title: "Hit", character: "Lead", popularity: 80, poster_path: "/hit.jpg", release_date: "2010-01-01" },
+          { id: 21, title: "Concert", character: null, popularity: 99, genre_ids: [10402] },
+          { id: 22, title: "Smaller", character: "Friend", popularity: 10 },
+        ],
+        crew: [{ id: 20, title: "Hit", job: "Director", popularity: 80, poster_path: "/hit.jpg" }],
+      },
+    });
+    expect(topMovies(person).map((m) => [m.id, m.title, m.poster_path])).toEqual([
+      [20, "Hit", "/hit.jpg"],
+      [22, "Smaller", null],
+    ]);
   });
 });
 

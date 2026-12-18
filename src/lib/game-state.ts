@@ -17,12 +17,14 @@ const gameSchema = z.object({
   counted: z.boolean().catch(false),
   /** The anonymous solve report reached the server. */
   reported: z.boolean().catch(false),
+  /** Hints shown today. Saves from before hints existed read as none. */
+  hints: z.number().int().min(0).max(999).catch(0).default(0),
 });
 
-export type GameState = { chain: ChainNode[]; counted: boolean; reported: boolean };
+export type GameState = { chain: ChainNode[]; counted: boolean; reported: boolean; hints: number };
 
 export function freshGame(start: ChainNode): GameState {
-  return { chain: [start], counted: false, reported: false };
+  return { chain: [start], counted: false, reported: false, hints: 0 };
 }
 
 /** Saved state for today's puzzle, or a fresh game if it's missing, broken or for another pair. */

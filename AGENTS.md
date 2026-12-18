@@ -156,7 +156,8 @@ npx prisma studio
 **Wraparty**: a daily connection-games arcade. The hub at `/` lists game modes;
 each live mode plays at `/[mode]` (Movies is live). Modes that aren't live
 (Music, Art, Anime are planned) are never named on the site: the hub just says
-"More coming soon." and their URLs 404. One pair per mode per UTC day, same for everyone. Players chain
+"More coming soon." and their URLs 404. One pair per mode per date, same for everyone; like Wordle, each player gets
+a date's pair at their own midnight. Players chain
 entity → via → entity until they reach the target; fewest links (vias) wins.
 Scored against par in tiers (Under par / Par / Over par). No login, no AI.
 
@@ -167,7 +168,7 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
   and vias are movies.
 - A mode is: a `GameMode` row (slug, name, tagline, status LIVE/SOON), client
   copy in `src/modes/<slug>.ts` (registered in `src/modes/index.ts`), a server
-  adapter in `src/lib/server/modes/<slug>.ts` (search, validateStep,
+  adapter in `src/lib/server/modes/<slug>.ts` (search, validateStep, hint,
   validatePath; registered in `src/lib/server/modes/index.ts`), its source's
   credit in `src/components/site/mode-credit.tsx`, and a seed script.
 - A mode is playable only when it has an adapter **and** its row is LIVE
@@ -191,12 +192,22 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
   seed script schedules new pairs after the mode's last scheduled date and
   refuses to overwrite one. When a mode's list runs out, `getPuzzleForDate`
   wraps through it in date order (`wrappedIndex`).
-- **Playable dates** are today and yesterday (UTC), so a game started before
-  midnight can finish. No archive.
+- **Dates are the player's local date.** `TimeZoneSync` (root layout) saves the
+  browser's IANA time zone in the `tz` cookie; pages and `/api/puzzle/today` use
+  `requestToday()` (`src/lib/server/today.ts`), which falls back to UTC without it.
+  The countdown runs to local midnight. **Playable dates** (`isPlayableDate`) are
+  any date that is today somewhere on Earth (UTC-12 to UTC+14) plus the day before
+  the earliest, so a game started before midnight can finish and a device clock set
+  ahead can't reach a date that hasn't started anywhere. No archive.
 - **Solves** are anonymous: one row per (mode, date, deviceId), deviceId a
   random UUID from localStorage. Links and tier are recomputed server-side from
   the re-validated path. Streaks and stats live only in localStorage, per mode
   (`wraparty:<mode>:stats`; Movies falls back to the pre-modes `wraparty:stats`).
+- **Hints** suggest one well-known next pick for the step a player is on (Movies:
+  the person's most popular countable movie, or a movie's top-billed cast or
+  director), skipping the chain and earlier hints. By popularity only, never a
+  path search. A hinted pick is validated like any other. Hints don't change the
+  score; the count is saved with the game and shown on the result and share text.
 - TMDB data is never stored, only cached briefly in Next's data cache. Only
   curated pairs, modes and solve aggregates live in Postgres.
 
@@ -207,6 +218,7 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
 - `GET /api/puzzle/today?mode=`
 - `GET /api/search?mode=&kind=entity|via&q=` (rate limited)
 - `POST /api/puzzles/[date]/validate-step?mode=` `{fromEntityId, viaId}` or `{viaId, toEntityId}`
+- `POST /api/puzzles/[date]/hint?mode=` `{kind, fromId, exclude}` (rate limited 30/min/IP)
 - `POST /api/puzzles/[date]/solves?mode=` `{deviceId, path}`
 
 ### Env

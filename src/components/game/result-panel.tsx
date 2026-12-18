@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/section-label";
 import { linksOf, type ChainNode, type PuzzleProps } from "@/lib/chain";
 import { copyToClipboard } from "@/lib/clipboard";
-import { shareText, tierCopy, tierFor } from "@/lib/scoring";
+import { hintLabel, shareText, tierCopy, tierFor } from "@/lib/scoring";
 import { toast } from "@/lib/toast";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
@@ -41,12 +41,14 @@ export function ResultPanel({
   puzzle,
   modeName,
   chain,
+  hints,
   aggregates,
 }: {
   puzzle: PuzzleProps;
   /** "Movies", for the share line. */
   modeName: string;
   chain: readonly ChainNode[];
+  hints: number;
   aggregates: DailyAggregates | null;
 }) {
   const links = linksOf(chain);
@@ -61,6 +63,7 @@ export function ResultPanel({
       entityBName: puzzle.entityB.name,
       par: puzzle.par,
       chain,
+      hints,
       url: `${window.location.origin}/${puzzle.mode}`,
     });
     const ok = await copyToClipboard(text);
@@ -71,7 +74,7 @@ export function ResultPanel({
 
   return (
     <section className="flex flex-col gap-5">
-      <SectionLabel n="02" aside={`${links} ${links === 1 ? "link" : "links"} · par ${puzzle.par}`}>
+      <SectionLabel n="02" aside={`${links} ${links === 1 ? "link" : "links"} · par ${puzzle.par}${hints > 0 ? ` · ${hintLabel(hints)}` : ""}`}>
         That&apos;s a wrap
       </SectionLabel>
       <div className="flex flex-col gap-3">

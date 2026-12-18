@@ -1,7 +1,7 @@
 import "server-only";
 import type { ChainNode, PathStep, ValidateStepBody, ValidateStepResult } from "@/lib/chain";
-import { creditedPeople, movieIsCountable, releaseYear, tmdbImage, type MovieWithCredits } from "@/lib/tmdb";
-import { getMovie, searchMovies, searchPeople } from "../tmdb";
+import { creditedPeople, movieIsCountable, releaseYear, tmdbImage, topCastIds, topMovies, type MovieWithCredits } from "@/lib/tmdb";
+import { getMovie, getPerson, searchMovies, searchPeople } from "../tmdb";
 import type { ModeAdapter } from "./types";
 
 // Movies mode: entities are TMDB people, vias are TMDB movies. Facts, not vibes:
@@ -86,6 +86,26 @@ export const moviesAdapter: ModeAdapter = {
     if (!people.has(personId)) return notCredited(movie, personId);
     const node = personNode(movie, personId);
     return node ? { valid: true, node } : notFound("person");
+  },
+
+  async hint(kind, fromId, exclude) {
+    const id = tmdbId(fromId);
+    if (!id) return null;
+
+    if (kind === "via") {
+      // One of the person's best-known movies they acted in or directed.
+      const person = await getPerson(id);
+      const movie = person ? topMovies(person).find((m) => !exclude.has(String(m.id))) : undefined;
+      if (!movie) return null;
+      const year = releaseYear(movie.release_date);
+      return { kind: "via", id: String(movie.id), name: movie.title, meta: year ? String(year) : null, img: tmdbImage(movie.poster_path, "w92") };
+    }
+
+    // A top-billed cast member or director of the movie.
+    const movie = await getMovie(id);
+    if (!movie) return null;
+    const personId = topCastIds(movie).find((p) => !exclude.has(String(p)));
+    return personId === undefined ? null : personNode(movie, personId);
   },
 
   async validatePath(path: readonly PathStep[]): Promise<string | null> {

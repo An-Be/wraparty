@@ -1,10 +1,11 @@
-import { utcDateKey } from "@/lib/dates";
 import { json, notFound } from "@/lib/server/http";
 import { rejectIfClosed } from "@/lib/server/launch";
 import { liveModeFrom } from "@/lib/server/modes";
 import { getPuzzleForDate } from "@/lib/server/puzzles";
+import { requestToday } from "@/lib/server/today";
 
-// Today's pair for one mode (?mode=movies), deterministic by UTC date. Pages
+// Today's pair for one mode (?mode=movies), deterministic by the caller's
+// local date (time zone cookie, else UTC). Pages
 // render this on the server; the route exists for clients that want JSON.
 export async function GET(req: Request) {
   const closed = rejectIfClosed();
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const mode = await liveModeFrom(req);
   if (!mode) return notFound();
 
-  const puzzle = await getPuzzleForDate(mode.id, utcDateKey());
+  const puzzle = await getPuzzleForDate(mode.id, await requestToday());
   if (!puzzle) return notFound();
   return json({
     mode: mode.slug,

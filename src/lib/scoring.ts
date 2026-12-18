@@ -32,6 +32,11 @@ function surname(name: string): string {
   return name.trim().split(/\s+/).at(-1) ?? name;
 }
 
+/** "1 hint", "2 hints". */
+export function hintLabel(hints: number): string {
+  return `${hints} ${hints === 1 ? "hint" : "hints"}`;
+}
+
 export function shareText({
   modeName,
   date,
@@ -39,6 +44,7 @@ export function shareText({
   entityBName,
   par,
   chain,
+  hints = 0,
   url,
 }: {
   /** "Movies": the share line reads "Wraparty Movies 10/09: ..." */
@@ -48,10 +54,12 @@ export function shareText({
   entityBName: string;
   par: number;
   chain: readonly ChainNode[];
+  /** Hints used; shown in the headline so a hinted run reads as one. */
+  hints?: number;
   url?: string;
 }): string {
   const links = chain.filter((n) => n.kind === "via").length;
-  const head = `Wraparty ${modeName} ${shareDateLabel(date)}: ${surname(entityAName)} → ${surname(entityBName)} in ${links} (par ${par}) ${emojiGrid(links, par)}`;
+  const head = `Wraparty ${modeName} ${shareDateLabel(date)}: ${surname(entityAName)} → ${surname(entityBName)} in ${links} (par ${par}${hints > 0 ? `, ${hintLabel(hints)}` : ""}) ${emojiGrid(links, par)}`;
   const path = chain.map((n) => n.name).join(" → ");
   return [head, path, url].filter(Boolean).join("\n");
 }

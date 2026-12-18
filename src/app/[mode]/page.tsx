@@ -10,10 +10,10 @@ import { SiteHeader } from "@/components/site/site-header";
 import { Shell } from "@/components/ui/shell";
 import { site } from "@/config/site";
 import type { PuzzleProps } from "@/lib/chain";
-import { utcDateKey } from "@/lib/dates";
 import { gameIsOpen } from "@/lib/server/launch";
 import { getLiveMode } from "@/lib/server/modes";
 import { getAggregates, getPuzzleForDate } from "@/lib/server/puzzles";
+import { requestToday } from "@/lib/server/today";
 import { isWellFormedSlug, modeCopy } from "@/modes";
 
 export async function generateMetadata({ params }: PageProps<"/[mode]">): Promise<Metadata> {
@@ -34,7 +34,8 @@ export default async function ModePage({ params }: PageProps<"/[mode]">) {
   const copy = modeCopy(slug);
   if (!mode || !copy) notFound();
 
-  const today = utcDateKey();
+  // The player's own date, so the pair flips at their midnight.
+  const today = await requestToday();
   const puzzle = await getPuzzleForDate(mode.id, today);
   if (!puzzle) return <SettingUp />;
 
@@ -58,7 +59,7 @@ export default async function ModePage({ params }: PageProps<"/[mode]">) {
             {site.name} {copy.name}: connect {puzzle.entityA.name} to {puzzle.entityB.name}
           </h1>
           <PairHero puzzle={props} copy={copy} />
-          <Game puzzle={props} initialAggregates={aggregates} />
+          <Game key={props.date} puzzle={props} initialAggregates={aggregates} />
         </main>
         <ModeCredit slug={mode.slug} />
         <SiteFooter />
