@@ -1,10 +1,12 @@
 import { moviesCopy } from "./movies";
+import { moviesEasyCopy } from "./movies-easy";
 import type { ModeCopy } from "./types";
 
 // Modes with a playable implementation. A GameMode row can exist (as "coming
 // soon") before its mode is registered here; it can only go LIVE after.
 const modes: Record<string, ModeCopy> = {
   [moviesCopy.slug]: moviesCopy,
+  [moviesEasyCopy.slug]: moviesEasyCopy,
 };
 
 export function modeCopy(slug: string): ModeCopy | null {

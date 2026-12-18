@@ -1,4 +1,6 @@
-// Seeds the Movies mode's daily puzzles from the curated list. Each mode has
+// Seeds a Movies mode's daily puzzles from its curated list (Movies, or Movies
+// Easy with --mode movies-easy, which reads scripts/seed/pairs-easy.txt and only
+// keeps people with a movie out in --recent-since or later). Each mode has
 // its own seed script (its source, its graph); they all write Puzzle rows
 // scoped to their GameMode.
 //
@@ -15,7 +17,8 @@
 // TMDB responses are cached in scripts/.tmdb-cache, so re-runs are cheap. Cache
 // keys carry a version (v2 added genres); bump it when the cached fields change.
 //
-// Options: --file <path>  --min-par 2  --max-par 4  --budget 2500  --start yyyy-mm-dd
+// Options: --mode movies|movies-easy  --file <path>  --min-par 2  --max-par 4
+//          --recent-since <year>  --budget 2500  --start yyyy-mm-dd
 //          --rate 40/10 (requests per seconds)  --limit <n pairs>
 
 import "dotenv/config";
@@ -36,6 +39,7 @@ import {
   tmdbImage,
   topCastIds,
   topMovieIds,
+  topMovies,
   type MovieWithCredits,
   type PersonWithCredits,
 } from "../src/lib/tmdb";
@@ -43,7 +47,9 @@ import {
 const { values: args } = parseArgs({
   options: {
     "dry-run": { type: "boolean", default: false },
-    file: { type: "string", default: "scripts/seed/pairs.txt" },
+    mode: { type: "string", default: "movies" },
+    file: { type: "string" },
+    "recent-since": { type: "string" },
     "min-par": { type: "string", default: "2" },
     "max-par": { type: "string", default: "4" },
     budget: { type: "string", default: "2500" },
@@ -53,7 +59,19 @@ const { values: args } = parseArgs({
   },
 });
 
-const MODE_SLUG = "movies";
+// Movies modes this script seeds, with each one's pairs file and recency rule.
+const MODES: Record<string, { file: string; recentSince: number | null; report: string }> = {
+  movies: { file: "scripts/seed/pairs.txt", recentSince: null, report: "scripts/.seed-report.json" },
+  "movies-easy": { file: "scripts/seed/pairs-easy.txt", recentSince: 2010, report: "scripts/.seed-report-easy.json" },
+};
+const MODE_SLUG = args.mode!;
+if (!Object.hasOwn(MODES, MODE_SLUG)) {
+  console.error(`seed: --mode must be one of ${Object.keys(MODES).join(", ")}`);
+  process.exit(1);
+}
+const MODE = MODES[MODE_SLUG];
+const PAIRS_FILE = args.file ?? MODE.file;
+const RECENT_SINCE = args["recent-since"] ? Number(args["recent-since"]) : MODE.recentSince;
 const MIN_PAR = Number(args["min-par"]);
 const MAX_PAR = Number(args["max-par"]);
 const BUDGET = Number(args.budget);
@@ -164,6 +182,12 @@ async function resolvePerson(ref: PersonRef): Promise<Resolved | null> {
   return pick ? { id: pick.id, name: pick.name, img: tmdbImage(pick.profile_path, "w185"), dept: pick.known_for_department } : null;
 }
 
+/** Has the person acted in or directed a released, countable movie from `year` on? */
+async function hasRecentMovie(id: number, year: number): Promise<boolean> {
+  const p = await getPerson(id);
+  return !!p && topMovies(p).some((m) => (m.release_date ?? "") >= `${year}-01-01`);
+}
+
 async function describePath(p: NodeKey[]): Promise<string> {
   const parts: string[] = [];
   for (const k of p) {
@@ -185,8 +209,8 @@ async function describePath(p: NodeKey[]): Promise<string> {
 
 async function main() {
   await mkdir(CACHE_DIR, { recursive: true });
-  const { pairs, errors } = parsePairsFile(await readFile(args.file!, "utf8"));
-  if (errors.length) fail(`fix ${args.file}:\n  ${errors.join("\n  ")}`);
+  const { pairs, errors } = parsePairsFile(await readFile(PAIRS_FILE, "utf8"));
+  if (errors.length) fail(`fix ${PAIRS_FILE}:\n  ${errors.join("\n  ")}`);
   const todo = args.limit ? pairs.slice(0, Number(args.limit)) : pairs;
 
   const dryRun = args["dry-run"];
@@ -227,6 +251,17 @@ async function main() {
       continue;
     }
 
+    // Easy pairs: both people need a countable movie out in RECENT_SINCE or later.
+    if (RECENT_SINCE) {
+      const stale: string[] = [];
+      for (const r of [a, b]) if (!(await hasRecentMovie(r.id, RECENT_SINCE))) stale.push(r.name);
+      if (stale.length) {
+        console.log(`${tag}  SKIP  nothing out since ${RECENT_SINCE} for ${stale.join(" and ")}: ${names}`);
+        report.push({ line: pair.line, status: "not-recent", a: a.name, b: b.name, stale });
+        continue;
+      }
+    }
+
     const before = requests;
     const result = await computePar(a.id, b.id, neighbors, { maxPar: MAX_PAR, budget: BUDGET });
     const cost = `${result.expansions} lookups, ${requests - before} requests`;
@@ -250,8 +285,8 @@ async function main() {
     report.push({ line: pair.line, status: "keep", date, par: result.par, a: a.name, aId: a.id, b: b.name, bId: b.id, sample });
   }
 
-  await writeFile("scripts/.seed-report.json", JSON.stringify(report, null, 2));
-  console.log(`\nseed: ${keep.length} of ${todo.length} pairs kept, ${requests} TMDB requests. Report: scripts/.seed-report.json`);
+  await writeFile(MODE.report, JSON.stringify(report, null, 2));
+  console.log(`\nseed (${MODE_SLUG}): ${keep.length} of ${todo.length} pairs kept, ${requests} TMDB requests. Report: ${MODE.report}`);
 
   if (dryRun || !db || !mode) {
     console.log("seed: dry run, nothing written.");

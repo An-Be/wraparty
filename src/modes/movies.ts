@@ -18,4 +18,5 @@ export const moviesCopy: ModeCopy = {
       ? `${name} only appears as themselves in ${title}. That doesn't count as a link.`
       : `${name} isn't credited in ${title}. Acting or directing only.`,
   finished: (name, title) => `${name} is credited in ${title}. That's a wrap!`,
+  easyMode: "movies-easy",
 };

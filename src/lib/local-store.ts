@@ -43,6 +43,8 @@ export function subscribeStorage(listener: () => void): () => void {
 export const storageKeys = {
   stats: (mode: string) => `wraparty:${mode}:stats`,
   device: "wraparty:device",
+  /** "1" when the player last chose the easy version of a mode. */
+  easy: (mode: string) => `wraparty:${mode}:easy`,
   game: (mode: string, date: string) => `wraparty:${mode}:game:${date}`,
 };
 
