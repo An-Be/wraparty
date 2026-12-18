@@ -238,3 +238,277 @@ Vivien Leigh | Morgan Freeman
 Olivia de Havilland | Timothée Chalamet
 Lana Turner | Sarah Jessica Parker
 Spencer Tracy | Rock Hudson
+
+# --- Year one, part 2: mixed eras and genres, so the days don't cluster by theme.
+# Shuffled so the same person never shows up twice within a week.
+Dave Bautista | Daniel Craig
+Barbara Stanwyck | Amy Adams
+Patrick Swayze | Jennifer Aniston
+Evangeline Lilly | Hugh Jackman
+Owen Wilson | Meryl Streep
+Mia Farrow | Florence Pugh
+Donnie Yen | Keanu Reeves
+Warren Beatty | Bradley Cooper
+Alan Rickman | Bruce Willis
+Martin Short | Reese Witherspoon
+Danny Boyle | Ryan Gosling
+Jennifer Lopez | Owen Wilson
+Andrew Garfield | Jennifer Lawrence
+Taylor Lautner | Sigourney Weaver
+Adam Sandler | Daniel Craig
+Rebel Wilson | Scarlett Johansson
+Richard Gere | Matt Damon
+Sting | Zendaya
+Debra Winger | Anne Hathaway
+Mia Goth | Robert Pattinson
+Liv Tyler | Russell Crowe
+Ralph Fiennes | Queen Latifah
+Alicia Keys | Scarlett Johansson
+Jamie Dornan | Kirsten Dunst
+Tom Selleck | Hugh Jackman
+Maggie Smith | Whoopi Goldberg
+Tupac Shakur | Gwyneth Paltrow
+Joel Coen | Brad Pitt
+Karen Gillan | Jack Black
+Rami Malek | Denzel Washington
+Kirsten Dunst | Chris Evans
+Cameron Diaz | Christian Bale
+Alec Baldwin | Whoopi Goldberg
+Édgar Ramírez | Emily Blunt
+Diego Luna | Tom Hanks
+Jenna Ortega | Michael Keaton
+Don Cheadle | Nicolas Cage
+Gary Oldman | Harrison Ford
+Jacob Elordi | Emma Stone
+Laura Dern | Adam Sandler
+Michael Peña | Brad Pitt
+Sacha Baron Cohen | Anne Hathaway
+Mindy Kaling | Sandra Bullock
+Lily Tomlin | Tina Fey
+Dick Van Dyke | Ben Stiller
+John Hughes | Julia Roberts
+Sofía Vergara | Robert De Niro
+Helena Bonham Carter | Brad Pitt
+Eminem | Anne Hathaway
+Chloé Zhao | Angelina Jolie
+Kristen Stewart | Jodie Foster
+Amy Poehler | Morgan Freeman
+Tobey Maguire | Emily Blunt
+Lindsay Lohan | Robert De Niro
+Rowan Atkinson | Hugh Grant
+Tom Felton | Andy Serkis
+Drew Barrymore | Matthew McConaughey
+Ian McKellen | Halle Berry
+Sebastian Stan | Natalie Portman
+Reese Witherspoon | Robert Pattinson
+Tina Fey | Robert De Niro
+Diane Keaton | Brad Pitt
+Andy Serkis | Robert Downey Jr.
+Rosie Perez | Wesley Snipes
+James Garner | Ryan Gosling
+Robert Rodriguez | George Clooney
+Alec Guinness | Ewan McGregor
+Christopher Plummer | Daniel Craig
+Bad Bunny | Brad Pitt
+Steve Carell | Emma Stone
+Tony Curtis | Ryan Reynolds
+Emily Blunt | Dwayne Johnson
+Melissa McCarthy | Sandra Bullock
+Guillermo del Toro | Jessica Chastain
+Matthew Perry | Salma Hayek
+America Ferrera | Blake Lively
+Rachel McAdams | Denzel Washington
+Susan Sarandon | Eddie Murphy
+Roger Moore | Christopher Walken
+Jason Statham | Melissa McCarthy
+Shailene Woodley | George Clooney
+Ava Gardner | Ana de Armas
+Tom Hiddleston | Anne Hathaway
+Yul Brynner | Dwayne Johnson
+Whitney Houston | Chris Evans
+Elijah Wood | Jim Carrey
+Harry Connick Jr. | Will Smith
+Madonna | Timothée Chalamet
+Benedict Cumberbatch | Meryl Streep
+Nancy Meyers | Leonardo DiCaprio
+Ethan Hawke | Sylvester Stallone
+Eric Idle | Robin Williams
+Adam Driver | Lady Gaga
+Glenn Close | Will Smith
+John Cleese | Daniel Radcliffe
+Sofia Coppola | Tom Holland
+Deborah Kerr | Kate Winslet
+Wesley Snipes | Cate Blanchett
+Michael Fassbender | Halle Berry
+Peter Sellers | Steve Carell
+Aubrey Plaza | Robert De Niro
+Angela Lansbury | Emma Watson
+Jeff Goldblum | Cameron Diaz
+Tippi Hedren | Nicole Kidman
+Orlando Bloom | Brad Pitt
+Vincent Price | Winona Ryder
+Baz Luhrmann | Tom Hanks
+Amanda Seyfried | Justin Timberlake
+John Krasinski | Matt Damon
+James Cagney | Joe Pesci
+Zac Efron | Nicole Kidman
+Dave Bautista | Timothée Chalamet
+Emma Thompson | Arnold Schwarzenegger
+Madonna | Tom Hanks
+Kristen Wiig | Gal Gadot
+Simu Liu | Ryan Gosling
+Rob Reiner | Margot Robbie
+Gael García Bernal | Anne Hathaway
+Rupert Grint | Morgan Freeman
+John Goodman | Emma Stone
+Quentin Tarantino | Tom Hanks
+Peter O'Toole | Cillian Murphy
+Jason Bateman | Rachel McAdams
+Annette Bening | Keanu Reeves
+Dan Aykroyd | Reese Witherspoon
+Catherine O'Hara | Johnny Depp
+David Fincher | Emma Stone
+Eugenio Derbez | Anna Faris
+Dakota Fanning | Denzel Washington
+Nick Jonas | Jack Black
+Javier Bardem | Julia Roberts
+Chris Rock | Anne Hathaway
+Judi Dench | Johnny Depp
+Alejandro González Iñárritu | Emma Stone
+Katy Perry | Adam Sandler
+Woody Allen | Robert Pattinson
+Hugo Weaving | Natalie Portman
+Javier Bardem | Zendaya
+Barbra Streisand | Ryan Gosling
+Meat Loaf | Brad Pitt
+Elle Fanning | Angelina Jolie
+Anthony Perkins | Jake Gyllenhaal
+John Leguizamo | Anya Taylor-Joy
+Martin Scorsese | Lady Gaga
+Millie Bobby Brown | Chris Pratt
+Ringo Starr | Johnny Depp
+Jordan Peele | Brad Pitt
+Ginger Rogers | Emma Stone
+Omar Sharif | Viggo Mortensen
+Kim Basinger | Ryan Reynolds
+Jennifer Grey | Harrison Ford
+Angela Bassett | Jim Carrey
+Debbie Reynolds | Anna Kendrick
+Snoop Dogg | Denzel Washington
+Walter Matthau | Bill Murray
+Carey Mulligan | Leonardo DiCaprio
+David Lynch | Natalie Portman
+Hilary Duff | Steve Martin
+Mel Brooks | Anne Hathaway
+John Cena | Margot Robbie
+Maya Rudolph | Tom Hanks
+LL Cool J | Al Pacino
+Jackie Chan | Owen Wilson
+Spike Lee | Zendaya
+Will Ferrell | Nicole Kidman
+Alicia Silverstone | Leonardo DiCaprio
+Christian Slater | Michelle Pfeiffer
+Pedro Almodóvar | Antonio Banderas
+Montgomery Clift | Robert Pattinson
+Greta Gerwig | Harrison Ford
+Kurt Russell | Halle Berry
+Mark Ruffalo | Jennifer Garner
+Joan Crawford | Charlize Theron
+Barbra Streisand | Ben Stiller
+Ana de Armas | Keanu Reeves
+Kevin Hart | Jack Nicholson
+Miley Cyrus | John Travolta
+Anthony Mackie | Eminem
+Pedro Pascal | Denzel Washington
+Penélope Cruz | Tom Hanks
+Bette Midler | Tom Cruise
+Bad Bunny | Adam Sandler
+Michelle Yeoh | Pierce Brosnan
+Sadie Sink | Brendan Fraser
+Michael B. Jordan | Sylvester Stallone
+Janet Leigh | Scarlett Johansson
+Edward James Olmos | Harrison Ford
+Dakota Johnson | Johnny Depp
+50 Cent | Jake Gyllenhaal
+Julianne Moore | Arnold Schwarzenegger
+Channing Tatum | Meryl Streep
+Cardi B | Vin Diesel
+Sam Neill | Angelina Jolie
+Mick Jagger | Anna Kendrick
+Steve Buscemi | Meg Ryan
+America Ferrera | Ryan Gosling
+Laurence Fishburne | Drew Barrymore
+Tiffany Haddish | Nicolas Cage
+Sarah Jessica Parker | Denzel Washington
+Rick Moranis | Sandra Bullock
+Patrick Stewart | Mel Gibson
+Macaulay Culkin | Robert De Niro
+Antonio Banderas | Madonna
+Rock Hudson | George Clooney
+Robert Zemeckis | Angelina Jolie
+Vince Vaughn | Jennifer Aniston
+Andy García | Meryl Streep
+Henry Fonda | Jessica Chastain
+Mandy Moore | Robert De Niro
+John Wayne | Jeff Bridges
+Maureen O'Hara | Macaulay Culkin
+Catalina Sandino Moreno | Javier Bardem
+Ludacris | Sandra Bullock
+Neve Campbell | Kevin Bacon
+Miles Teller | Nicole Kidman
+M. Night Shyamalan | Tom Cruise
+Glenn Close | Amy Adams
+Steven Spielberg | Margot Robbie
+Lou Diamond Phillips | Denzel Washington
+Christopher Nolan | Meryl Streep
+Matthew McConaughey | Julia Roberts
+George Lucas | Keira Knightley
+Benicio del Toro | Emily Blunt
+Steven Yeun | Brad Pitt
+Dua Lipa | Henry Cavill
+Brendan Fraser | Morgan Freeman
+Shirley MacLaine | Zendaya
+Kim Novak | Margot Robbie
+Pierce Brosnan | Meryl Streep
+Courteney Cox | Tom Cruise
+Richard Burton | Anthony Hopkins
+Antonio Banderas | Emma Stone
+Elizabeth Olsen | Jeremy Renner
+Joe Keery | Ryan Reynolds
+Emerald Fennell | Margot Robbie
+Brie Larson | Samuel L. Jackson
+Yorgos Lanthimos | Nicole Kidman
+Andy García | George Clooney
+Gene Wilder | Timothée Chalamet
+Vanessa Hudgens | Nicolas Cage
+Nora Ephron | Scarlett Johansson
+Anya Taylor-Joy | Chris Hemsworth
+Josh Hartnett | Cillian Murphy
+Val Kilmer | Natalie Portman
+Jonah Hill | Margot Robbie
+Rooney Mara | Daniel Craig
+Chevy Chase | Emma Thompson
+Salma Hayek | Harry Styles
+Richard Linklater | Zac Efron
+Eddie Redmayne | Channing Tatum
+Jack Black | Kate Winslet
+Harry Belafonte | Jamie Foxx
+Guy Ritchie | Will Smith
+Wagner Moura | Matt Damon
+Eugenio Derbez | Salma Hayek
+David Schwimmer | Samuel L. Jackson
+Pedro Almodóvar | Julianne Moore
+Cate Blanchett | Harrison Ford
+Burt Lancaster | Adam Driver
+Carrie-Anne Moss | Guy Pearce
+Paul Rudd | Michelle Pfeiffer
+Alfonso Cuarón | Sandra Bullock
+Alicia Vikander | Tom Hanks
+Bernie Mac | Matt Damon
+John Candy | Tom Cruise
+Hailee Steinfeld | Jeff Bridges
+Lisa Kudrow | Meryl Streep
+Finn Wolfhard | Paul Rudd
+Sam Raimi | Cate Blanchett
+Robert Rodriguez | Lady Gaga
+Jason Segel | Cameron Diaz
