@@ -8,13 +8,21 @@ import { site } from "@/config/site";
 import { gameIsOpen } from "@/lib/server/launch";
 import { getLiveModes } from "@/lib/server/puzzles";
 import { requestToday } from "@/lib/server/today";
+import { modeCopy } from "@/modes";
 
 // The arcade: today's live games, then a promise of more. Each plays at /[mode].
 export default async function Hub() {
   // Before launch, production shows the setting-up screen without touching the database.
   if (!gameIsOpen()) return <SettingUp />;
 
-  const modes = await getLiveModes();
+  const live = await getLiveModes();
+  const liveSlugs = new Set(live.map((m) => m.slug));
+  // Easy versions get no card of their own: the main mode's card leads to them.
+  const modes = live.filter((m) => !modeCopy(m.slug)?.easyOf);
+  const easySlugFor = (slug: string) => {
+    const easy = modeCopy(slug)?.easyMode;
+    return easy && liveSlugs.has(easy) ? easy : null;
+  };
   const today = await requestToday();
 
   return (
@@ -32,7 +40,7 @@ export default async function Hub() {
             <SectionLabel n="01">Today&apos;s games</SectionLabel>
             <ul className="flex flex-col border-t border-ink">
               {modes.map((mode) => (
-                <ModeCard key={mode.slug} mode={mode} today={today} />
+                <ModeCard key={mode.slug} mode={mode} today={today} easySlug={easySlugFor(mode.slug)} />
               ))}
               <li className="border-b border-dashed border-faint py-5">
                 <p className="display text-2xl text-faint">More coming soon.</p>

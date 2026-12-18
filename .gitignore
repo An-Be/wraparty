@@ -37,4 +37,4 @@ next-env.d.ts
 
 # seed script cache and reports
 /scripts/.tmdb-cache
-/scripts/.seed-report.json
+/scripts/.seed-report*.json

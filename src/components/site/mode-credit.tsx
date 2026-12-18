@@ -5,6 +5,7 @@ import { TmdbCredit } from "./tmdb-credit";
 // its source's required credit here (or nothing, if the source asks for none).
 const credits: Record<string, () => ReactNode> = {
   movies: TmdbCredit,
+  "movies-easy": TmdbCredit,
 };
 
 export function ModeCredit({ slug }: { slug: string }) {

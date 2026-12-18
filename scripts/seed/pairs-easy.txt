@@ -1,0 +1,206 @@
+# Wraparty Movies Easy pairs. One per line: Person A | Person B
+# Big, recent stars: someone a casual player knows from a movie since about 2010.
+# The seed script (npm run seed -- --mode movies-easy) skips anyone with nothing
+# out since 2010, pairs outside par 2-4, and pairs already scheduled.
+# Shuffled so nobody comes up twice within a week.
+
+Jonathan Bailey | Florence Pugh
+Jonah Hill | Leonardo DiCaprio
+Jenna Ortega | Millie Bobby Brown
+Jeremy Renner | Jordan Peele
+Channing Tatum | Anne Hathaway
+Dakota Johnson | Kit Harington
+Michelle Rodriguez | Paul Rudd
+Margot Robbie | Henry Cavill
+Miles Teller | Jack Black
+Jennifer Lopez | Melissa McCarthy
+Greta Gerwig | Samuel L. Jackson
+Mark Ruffalo | Rami Malek
+Sandra Bullock | Glen Powell
+Regina Hall | Idris Elba
+Paul Rudd | Ariana Grande
+Jacob Elordi | Jamie Lee Curtis
+Ryan Gosling | Keanu Reeves
+Anthony Mackie | Margot Robbie
+Leonardo DiCaprio | Saoirse Ronan
+Tom Cruise | Anna Kendrick
+Rachel Zegler | Chris Pratt
+Kristen Stewart | Timothée Chalamet
+Rami Malek | Halle Bailey
+Hailee Steinfeld | Jordan Peele
+Hugh Jackman | Anne Hathaway
+Jeremy Renner | Lily James
+Robert Pattinson | Greta Gerwig
+Zendaya | Rebel Wilson
+Sebastian Stan | Glen Powell
+Matt Damon | Kevin Hart
+Jacob Elordi | Ben Affleck
+Michael B. Jordan | Chris Pratt
+Tom Holland | Pedro Pascal
+Viola Davis | Saoirse Ronan
+Scarlett Johansson | Lily Gladstone
+Oscar Isaac | Michelle Rodriguez
+Tom Hardy | Benedict Cumberbatch
+Rebel Wilson | Jennifer Lopez
+Margot Robbie | Tom Hiddleston
+Cynthia Erivo | Chris Pratt
+Jacob Elordi | Rami Malek
+Brie Larson | Jamie Dornan
+Hugh Jackman | Steven Yeun
+Anne Hathaway | Robert Downey Jr.
+Letitia Wright | Vin Diesel
+Awkwafina | Viola Davis
+Kevin Hart | Benedict Cumberbatch
+Daniel Kaluuya | Jason Momoa
+Lily James | Adam Sandler
+Jordan Peele | Greta Gerwig
+Danai Gurira | Tom Cruise
+Gal Gadot | Octavia Spencer
+Jennifer Lawrence | Paul Mescal
+Margot Robbie | Lupita Nyong'o
+Kumail Nanjiani | Dave Bautista
+Tessa Thompson | Brad Pitt
+Awkwafina | Sebastian Stan
+Sadie Sink | Jamie Dornan
+Vin Diesel | Chris Hemsworth
+Ben Affleck | Mila Kunis
+Daniel Craig | Jenna Ortega
+Josh Hutcherson | Leonardo DiCaprio
+Jamie Lee Curtis | Dwayne Johnson
+Ariana Grande | Will Smith
+Jennifer Aniston | Chris Evans [16828]
+Jennifer Lopez | Emma Stone
+Samuel L. Jackson | Sophie Turner
+Henry Cavill | Cynthia Erivo
+Adam Driver | Anthony Mackie
+Keanu Reeves | Halle Bailey
+Anne Hathaway | Seth Rogen
+Joe Keery | Timothée Chalamet
+Vanessa Hudgens | Steven Yeun
+Zac Efron | Mila Kunis
+Miles Teller | Elizabeth Olsen
+Samuel L. Jackson | Finn Wolfhard
+Kit Harington | Austin Butler
+Jack Black | Ben Affleck
+Adam Sandler | Zendaya
+Idris Elba | Rebel Wilson
+Kate McKinnon | Daniel Radcliffe
+Ariana Grande | Leonardo DiCaprio
+Henry Cavill | Gael García Bernal
+Adam Driver | Jennifer Aniston
+Brie Larson | Kit Harington
+Viola Davis | Michelle Rodriguez
+Keanu Reeves | Charlize Theron
+Josh Hutcherson | Tom Cruise
+Melissa McCarthy | Ryan Coogler
+Emma Watson | Tessa Thompson
+Anthony Mackie | Jordan Peele
+Hugh Jackman | Jennifer Lopez
+Glen Powell | Vin Diesel
+Rachel Zegler | Lily James
+Awkwafina | Greta Gerwig
+Dakota Johnson | Michelle Rodriguez
+John Boyega | Mila Kunis
+Emily Blunt | Kevin Hart
+Chadwick Boseman | Daniel Craig
+Joe Keery | Ana de Armas
+Sophie Turner | Sadie Sink
+Idris Elba | Will Smith
+Jenna Ortega | Jonah Hill
+Pedro Pascal | Channing Tatum
+Jennifer Aniston | Daniel Radcliffe
+Steven Yeun | Sydney Sweeney
+Chris Pratt | Awkwafina
+Tom Hiddleston | Zendaya
+Dakota Johnson | Elizabeth Olsen
+Adam Driver | Gal Gadot
+Anthony Mackie | Jamie Dornan
+Will Smith | Vanessa Hudgens
+Jeremy Renner | Finn Wolfhard
+Chadwick Boseman | Octavia Spencer
+Letitia Wright | John Boyega
+Emily Blunt | Paul Mescal
+Ariana Grande | Chris Evans [16828]
+Anya Taylor-Joy | Kate McKinnon
+Kristen Stewart | Danai Gurira
+Saoirse Ronan | Will Smith
+Cillian Murphy | Daisy Ridley
+Zoe Saldaña | Joe Keery
+Gael García Bernal | Paul Rudd
+Michelle Yeoh | Jonah Hill
+Ryan Reynolds | John Cena
+Sebastian Stan | Sadie Sink
+Paul Mescal | Ryan Gosling
+Ryan Coogler | Letitia Wright
+Jennifer Aniston | Michael B. Jordan
+Rebel Wilson | Jonathan Bailey
+Daniel Radcliffe | Scarlett Johansson
+Millie Bobby Brown | Idris Elba
+Oscar Isaac | Jason Momoa
+Chadwick Boseman | Viola Davis
+Emily Blunt | Gael García Bernal
+Natalie Portman | Saoirse Ronan
+Kevin Hart | Tom Hiddleston
+Lupita Nyong'o | Emma Stone
+Lily James | Keanu Reeves
+Vin Diesel | Dwayne Johnson
+Daniel Radcliffe | Emma Watson
+Robert Pattinson | Michelle Yeoh
+Scarlett Johansson | Rachel Zegler
+Chris Evans [16828] | Ana de Armas
+Mila Kunis | Anya Taylor-Joy
+Adam Sandler | Danai Gurira
+Dave Bautista | Austin Butler
+Kit Harington | Jamie Dornan
+Ryan Coogler | Chris Hemsworth
+Hailee Steinfeld | Tom Holland
+Letitia Wright | Gael García Bernal
+Zendaya | Jamie Lee Curtis
+Emily Blunt | Gal Gadot
+Brie Larson | Adam Sandler
+Emma Watson | Austin Butler
+Millie Bobby Brown | Tom Hiddleston
+Anna Kendrick | Chadwick Boseman
+Tom Holland | Dave Bautista
+Ryan Coogler | Zoe Saldaña
+Jennifer Lawrence | Kumail Nanjiani
+Chris Hemsworth | Karen Gillan
+Jamie Lee Curtis | Lupita Nyong'o
+Lily Gladstone | Melissa McCarthy
+Henry Cavill | Josh Hutcherson
+Matt Damon | Simu Liu
+Ke Huy Quan | Tom Cruise
+Tom Holland | Brie Larson
+Anya Taylor-Joy | Miles Teller
+Rachel Zegler | Jennifer Lawrence
+Jack Black | Michael B. Jordan
+Vanessa Hudgens | Zoe Saldaña
+Dakota Johnson | Finn Wolfhard
+Rami Malek | Charlize Theron
+Simu Liu | Jonathan Bailey
+Lily Gladstone | Florence Pugh
+Kumail Nanjiani | Paul Mescal
+Regina Hall | Sophie Turner
+Jennifer Lawrence | Jason Momoa
+Emma Watson | Robert Downey Jr.
+Ryan Gosling | Hailee Steinfeld
+Michelle Yeoh | Samuel L. Jackson
+Karen Gillan | Ben Affleck
+Glen Powell | Dave Bautista
+Ryan Reynolds | Jacob Elordi
+Taraji P. Henson | Kumail Nanjiani
+Sydney Sweeney | Oscar Isaac
+Natalie Portman | Sadie Sink
+Sebastian Stan | Scarlett Johansson
+Robert Pattinson | Daisy Ridley
+Cillian Murphy | Steven Yeun
+Octavia Spencer | Robert Downey Jr.
+Austin Butler | Matt Damon
+Daniel Kaluuya | Zoe Saldaña
+Daniel Craig | Cynthia Erivo
+Emma Stone | Vanessa Hudgens
+Halle Bailey | Charlize Theron
+Lily Gladstone | Kristen Stewart
+Regina Hall | Adam Driver
+Jason Momoa | Tessa Thompson
+Seth Rogen | Brad Pitt

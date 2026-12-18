@@ -14,6 +14,7 @@ import { gameIsOpen } from "@/lib/server/launch";
 import { getLiveMode } from "@/lib/server/modes";
 import { getAggregates, getPuzzleForDate } from "@/lib/server/puzzles";
 import { requestToday } from "@/lib/server/today";
+import { EasyToggle } from "@/components/game/easy-toggle";
 import { isWellFormedSlug, modeCopy } from "@/modes";
 
 export async function generateMetadata({ params }: PageProps<"/[mode]">): Promise<Metadata> {
@@ -50,6 +51,11 @@ export default async function ModePage({ params }: PageProps<"/[mode]">) {
   };
   const aggregates = await getAggregates(mode.id, today);
 
+  // The Easy mode switch: shown on an easy version, and on a main mode whose
+  // easy version is live.
+  const baseSlug = copy.easyOf ?? mode.slug;
+  const easySlug = copy.easyOf ? mode.slug : copy.easyMode && (await getLiveMode(copy.easyMode)) ? copy.easyMode : null;
+
   return (
     <>
       <SiteHeader right={<HeaderStreak mode={mode.slug} today={today} />} />
@@ -58,6 +64,7 @@ export default async function ModePage({ params }: PageProps<"/[mode]">) {
           <h1 className="sr-only">
             {site.name} {copy.name}: connect {puzzle.entityA.name} to {puzzle.entityB.name}
           </h1>
+          {easySlug ? <EasyToggle baseSlug={baseSlug} easySlug={easySlug} on={Boolean(copy.easyOf)} /> : null}
           <PairHero puzzle={props} copy={copy} />
           <Game key={props.date} puzzle={props} initialAggregates={aggregates} />
         </main>

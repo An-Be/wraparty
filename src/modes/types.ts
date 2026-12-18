@@ -25,4 +25,12 @@ export type ModeCopy = {
   rejected: (code: Exclude<RejectCode, "not-found">, entityName: string, viaName: string) => string;
   /** Toast when picking a via finishes the chain: the target is in it. */
   finished: (targetName: string, viaName: string) => string;
+  /** Slug of this mode's easy version, reached with the Easy mode switch on its page. */
+  easyMode?: string;
+  /**
+   * Set on an easy version: the mode it's the easy version of. It has its own
+   * daily pair, solves and streak, but no card on the hub; players reach it with
+   * the switch on the main mode's page.
+   */
+  easyOf?: string;
 };

@@ -8,6 +8,8 @@ import type { ModeAdapter } from "./types";
 // AND its GameMode row is LIVE, so a half-built mode can't be reached early.
 const adapters: Record<string, ModeAdapter> = {
   movies: moviesAdapter,
+  // Same source and rules; only the curated pairs differ.
+  "movies-easy": moviesAdapter,
 };
 
 export type LiveMode = { id: string; slug: string; name: string; adapter: ModeAdapter };

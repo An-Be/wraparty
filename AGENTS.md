@@ -154,7 +154,8 @@ npx prisma studio
 ## This tool
 
 **Wraparty**: a daily connection-games arcade. The hub at `/` lists game modes;
-each live mode plays at `/[mode]` (Movies is live). Modes that aren't live
+each live mode plays at `/[mode]` (Movies is live, plus its easy version, Movies
+Easy, at `/movies-easy`). Modes that aren't live
 (Music, Art, Anime are planned) are never named on the site: the hub just says
 "More coming soon." and their URLs 404. One pair per mode per date, same for everyone; like Wordle, each player gets
 a date's pair at their own midnight. Players chain
@@ -171,6 +172,12 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
   adapter in `src/lib/server/modes/<slug>.ts` (search, validateStep, hint,
   validatePath; registered in `src/lib/server/modes/index.ts`), its source's
   credit in `src/components/site/mode-credit.tsx`, and a seed script.
+- **Easy versions** (`easyMode` / `easyOf` in the mode copy): Movies Easy is its own
+  mode (own GameMode row, daily pairs, solves and streak) sharing the Movies adapter,
+  with pairs of big, recent stars. It has no hub card: an Easy mode switch
+  (`EasyToggle`) on `/movies` and `/movies-easy` moves between them, saving the
+  choice in localStorage (`wraparty:movies:easy`) so the Movies card (`ModeLink`)
+  opens the one the device last picked. The switch only shows once the easy row is LIVE.
 - A mode is playable only when it has an adapter **and** its row is LIVE
   (`getLiveMode`). Every game API route takes `?mode=` and 404s otherwise.
 - Source failures throw a `SourceError` subclass; routes answer one generic 503
@@ -241,7 +248,9 @@ are always open, so seeding production doesn't launch the game by itself.
 ### Seeding
 
 `npm run seed -- --dry-run` resolves names in `scripts/seed/pairs.txt`, computes
-par and writes `scripts/.seed-report.json`. Drop `--dry-run` to schedule the
+par and writes `scripts/.seed-report.json`. `--mode movies-easy` seeds Movies Easy
+from `scripts/seed/pairs-easy.txt` instead (report `scripts/.seed-report-easy.json`)
+and also skips anyone without a countable movie out since 2010 (`--recent-since`). Drop `--dry-run` to schedule the
 keepers. Default TMDB budget is 40 requests / 10 s (`--rate`); responses are
 cached in `scripts/.tmdb-cache` so re-runs are cheap.
 
