@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isConcertOrDocumentary,
   isCountableRole,
   isCreditedIn,
   movieWithCredits,
@@ -45,6 +46,33 @@ describe("credit rules", () => {
     expect(isCreditedIn(movie, 777)).toBe(false);
   });
 
+  it("leaves out concert specials and documentaries, but keeps musicals", () => {
+    expect(isConcertOrDocumentary([10402])).toBe(true); // concert
+    expect(isConcertOrDocumentary([10402, 10770])).toBe(true); // concert special on TV
+    expect(isConcertOrDocumentary([99, 10402])).toBe(true); // concert film
+    expect(isConcertOrDocumentary([99])).toBe(true); // documentary
+    expect(isConcertOrDocumentary([35, 18, 10749, 10402])).toBe(false); // La La Land
+    expect(isConcertOrDocumentary([10770])).toBe(false); // a TV movie with a story
+    expect(isConcertOrDocumentary([])).toBe(false); // can't tell, so it counts
+
+    const concert = movieWithCredits.parse({
+      id: 700,
+      title: "Jingle Ball",
+      genres: [{ id: 10402, name: "Music" }],
+      credits: {
+        cast: [
+          { id: 20, name: "Singer A", character: null, order: 0 },
+          { id: 21, name: "Singer B", character: "", order: 1 },
+        ],
+        crew: [{ id: 22, name: "Concert Director", job: "Director" }],
+      },
+    });
+    expect(isCreditedIn(concert, 20)).toBe(false);
+    expect(isCreditedIn(concert, 22)).toBe(false);
+    expect(topCastIds(concert)).toEqual([]);
+    expect(isCreditedIn(movie, 1)).toBe(true); // no genres on the fixture: still counts
+  });
+
   it("bounds par edges to top billing plus directors", () => {
     expect(topCastIds(movie, 2)).toEqual([1, 2, 9]);
     expect(topCastIds(movie)).toEqual([1, 2, 5, 9]);
@@ -61,6 +89,7 @@ describe("credit rules", () => {
           { id: 11, title: "B", character: "Y", popularity: 50 },
           { id: 12, title: "C", character: "Herself", popularity: 99 },
           { id: 13, title: "D", character: "Z", popularity: 70, video: true },
+          { id: 16, title: "Concert", character: null, popularity: 90, genre_ids: [10402] },
         ],
         crew: [
           { id: 10, title: "A", job: "Director", popularity: 5 },

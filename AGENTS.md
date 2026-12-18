@@ -179,7 +179,10 @@ Scored against par in tiers (Under par / Par / Over par). No login, no AI.
 
 - **Facts, not vibes.** A link counts when TMDB credits the person in the movie
   as cast in a real role, or as director. Self/archive-footage appearances don't
-  count (`isCountableRole` in `src/lib/tmdb.ts`). Player validation uses full
+  count (`isCountableRole` in `src/lib/tmdb.ts`), and neither do concert specials or
+  documentaries (`isConcertOrDocumentary`: every genre is Documentary, Music or TV
+  Movie, with Documentary or Music among them; musicals keep a story genre and count).
+  They're also hidden from movie search. Player validation uses full
   credit lists; only par uses the bounded graph (top 20 movies per person,
   top 15 billed cast + directors per movie).
 - **Par is computed once at seed time** (`scripts/seed-puzzles.ts`, the Movies
